@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Razorpay Test</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+  <h2>Razorpay Test Payment</h2>
+  <button onclick="payNow()">Pay Now</button>
+
+  <script>
+    async function payNow() {
+
+
+      const order = await orderResponse.json();
+
+      if (!order.success) {
+        alert(order.message);
+        return;
+      }
+
+      // Checkout options
+      const options = {
+        key: order.key,
+        amount: order.amount,
+        currency: order.currency,
+        order_id: order.razorpayOrderId,
+        name: 'My Application',
+
+        handler: async function(response) {
+
+          // Verify payment
+          const verify = await fetch(
+            'http://localhost:5000/api/payment/verify-payment',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(response)
+            }
+          );
+
+          const result = await verify.json();
+
+          alert(result.message);
+        }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.open();
+    }
+  </script>
+
+</body>
+</html>     
