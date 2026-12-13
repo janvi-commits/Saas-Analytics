@@ -1,5 +1,5 @@
 import { BrowserRouter } from "react-router-dom";
-// import Sidebar from "./components/layout/Sidebar";
+// bar from "./components/layout/Sidebar";
 // import DashboardLayout from "./components/layout/DashboardLayout";
 import AppRoutes from './routes/AppRoutes'
 

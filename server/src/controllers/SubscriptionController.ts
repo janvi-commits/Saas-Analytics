@@ -1,294 +1,419 @@
+
 import { Request, Response } from "express";
+import mongoose from "mongoose";
 import Subscription from "../models/Subscription";
-import mongoose, {Types} from 'mongoose'
 
-// Create Subscription
-export const createSubscription = async (req: Request, res: Response) => {
+// --------------------------------------------------
+// HELPER: Activate Free plan after paid plan expiry
+// --------------------------------------------------
+
+const handleSubscriptionExpiry = async (userId: string) => {
+  const now = new Date();
+
+  const activeSubscription = await Subscription.findOne({
+    user: userId,
+    status: "active",
+  }).sort({ createdAt: -1 });
+
+  // No active subscription
+  if (!activeSubscription) {
+    return null;
+  }
+
+  // Free plan does not expire
+  if (activeSubscription.plan === "free") {
+    return activeSubscription;
+  }
+
+  // Paid plan has not expired yet
+  if (
+    !activeSubscription.endDate ||
+    activeSubscription.endDate > now
+  ) {
+    return activeSubscription;
+  }
+
+  // Paid plan has expired
+  activeSubscription.status = "expired";
+  await activeSubscription.save();
+
+  // Check whether a Free subscription already exists
+  const existingFreeSubscription = await Subscription.findOne({
+    user: userId,
+    plan: "free",
+    status: "active",
+  });
+
+  if (existingFreeSubscription) {
+    return existingFreeSubscription;
+  }
+
+  // Activate Free plan
   try {
-    const { user, plan, billing_cycle, price, status, startDate, endDate } = req.body;
+    const freeSubscription = await Subscription.create({
+      user: userId,
+      plan: "free",
+      billing_cycle: null,
+      price: 0,
+      status: "active",
+      startDate: now,
+      endDate: null,
+    });
 
-    // validate the user
-      if (!Types.ObjectId.isValid(user)) {
-          return res.status(400).json({
-            success: false,
-            message: 'Invalid User'
-          });
-        }
-    
-    // Validate paid plan fields
-    if (plan !== "free" && !billing_cycle) {
-      return res.status(400).json({
-        success: false,
-        message: "Billing cycle is required for paid plans.",
+    return freeSubscription;
+  } catch (error: any) {
+    // Handle simultaneous requests / duplicate active index
+    if (error.code === 11000) {
+      return await Subscription.findOne({
+        user: userId,
+        status: "active",
       });
     }
 
-    // Set price according to plan and billing cycle
-    let calculatedPrice = 0;
+    throw error;
+  }
+};
 
-    if (plan === "pro") {
-      if (billing_cycle === "monthly") {
-        calculatedPrice = 499;
-      } else if (billing_cycle === "yearly") {
-        calculatedPrice = 4999;
-      }
-    } else if (plan === "enterprise") {
-      if (billing_cycle === "monthly") {
-        calculatedPrice = 699;
-      } else if (billing_cycle === "yearly") {
-        calculatedPrice = 6999;
-      }
-    } else if (plan !== "free") {
+// --------------------------------------------------
+// CREATE SUBSCRIPTION
+// --------------------------------------------------
+
+export const createSubscription = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user?.userId;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first.",
+      });
+    }
+
+    const { plan, billing_cycle } = req.body;
+
+    // Validate plan
+    if (!["free", "pro", "enterprise"].includes(plan)) {
       return res.status(400).json({
         success: false,
         message: "Invalid subscription plan.",
       });
     }
 
-    const start = startDate ? new Date(startDate) : new Date();
-    let calculatedEndDate: Date | undefined = undefined;
-
-    if (plan !== "free") {
-      calculatedEndDate = new Date(start);
-
-      if (billing_cycle === "monthly") {
-        calculatedEndDate.setMonth(calculatedEndDate.getMonth() + 1);
-      } else if (billing_cycle === "yearly") {
-        calculatedEndDate.setFullYear(calculatedEndDate.getFullYear() + 1);
-      }
+    // Validate billing cycle
+    if (
+      plan !== "free" &&
+      !["monthly", "yearly"].includes(billing_cycle)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid billing cycle is required.",
+      });
     }
 
+    if (plan === "free" && billing_cycle !== null) {
+      return res.status(400).json({
+        success: false,
+        message: "Free plan does not require a billing cycle.",
+      });
+    }
+
+    // First, process an expired subscription if necessary
+    const activeSubscription =
+      await handleSubscriptionExpiry(userId);
+
+    // Check pending subscription
+    const pendingSubscription = await Subscription.findOne({
+      user: userId,
+      status: "pending",
+    });
+
+    if (pendingSubscription) {
+      if (
+        plan !== "free" &&
+        pendingSubscription.plan === plan &&
+        pendingSubscription.billing_cycle === billing_cycle
+      ) {
+        return res.status(200).json({
+          success: true,
+          message: "This subscription is already awaiting payment.",
+          data: pendingSubscription,
+        });
+      }
+
+      return res.status(409).json({
+        success: false,
+        message:
+          "You already have a pending payment. Complete or resolve it before selecting another plan.",
+        data: pendingSubscription,
+      });
+    }
+
+    // If a paid plan is still active, block every plan change
+    if (
+      activeSubscription &&
+      activeSubscription.plan !== "free" &&
+      activeSubscription.endDate &&
+      activeSubscription.endDate > new Date()
+    ) {
+      return res.status(409).json({
+        success: false,
+        message: `Your ${activeSubscription.plan} plan is active until ${activeSubscription.endDate.toDateString()}. You can select another plan after it expires.`,
+        data: activeSubscription,
+      });
+    }
+
+    // Handle Free plan
+    if (plan === "free") {
+      if (
+        activeSubscription &&
+        activeSubscription.plan === "free"
+      ) {
+        return res.status(200).json({
+          success: true,
+          message: "You are already using the Free plan.",
+          data: activeSubscription,
+        });
+      }
+
+      // Create Free plan if user has no active subscription
+      const freeSubscription = await Subscription.create({
+        user: userId,
+        plan: "free",
+        billing_cycle: null,
+        price: 0,
+        status: "active",
+        startDate: new Date(),
+        endDate: null,
+      });
+
+      return res.status(201).json({
+        success: true,
+        message: "Free subscription activated successfully.",
+        data: freeSubscription,
+      });
+    }
+
+    // Calculate price on backend
+    let calculatedPrice = 0;
+
+    if (plan === "pro") {
+      calculatedPrice =
+        billing_cycle === "monthly" ? 499 : 4999;
+    }
+
+    if (plan === "enterprise") {
+      calculatedPrice =
+        billing_cycle === "monthly" ? 699 : 6999;
+    }
+
+    // Create pending paid subscription
+    // Actual validity starts only after verified payment
     const subscription = await Subscription.create({
-      user,
+      user: userId,
       plan,
-      billing_cycle: plan === "free" ? null : billing_cycle,
+      billing_cycle,
       price: calculatedPrice,
-      status: status || "active",
-      startDate: start,
-      endDate: plan === "free" ? null : calculatedEndDate
+      status: "pending",
+      startDate: new Date(),
+      endDate: null,
     });
 
     return res.status(201).json({
       success: true,
-      message: "Subscription created successfully",
+      message: "Subscription created. Complete payment to activate it.",
       data: subscription,
     });
   } catch (error: any) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message:
+          "An active or pending subscription already exists for this user.",
+      });
+    }
+
     return res.status(500).json({
       success: false,
-      message: "Failed to create subscription",
+      message: "Failed to create subscription.",
       error: error.message || error,
     });
   }
 };
 
-// Get All Subscriptions
+// --------------------------------------------------
+// GET ALL SUBSCRIPTIONS (ADMIN ONLY)
+// --------------------------------------------------
+
 export const getSubscriptions = async (
   req: Request,
   res: Response
 ) => {
   try {
+    if (req.user?.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Admin access required.",
+      });
+    }
+
     const subscriptions = await Subscription.find()
-      .populate("user");
+      .populate("user", "name email role")
+      .sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,
+      count: subscriptions.length,
       data: subscriptions,
     });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch subscriptions",
-      error,
-    });
-  }
-};
-
-// Get Single Subscription
-export const getSubscriptionById = async (
-  req: Request,
-  res: Response
-) => {
-  try {
-    const { id } = req.params;
-
-    const subscription = await Subscription.findById(id)
-      .populate("user");
-
-    if (!subscription) {
-      return res.status(404).json({
-        success: false,
-        message: "Subscription not found",
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      data: subscription,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch subscription",
-      error,
-    });
-  }
-};
-
-// Update Subscription
-
-// Update Subscription
-
-export const updateSubscription = async (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
-    const { plan, billing_cycle, startDate, status } = req.body;
-
-    const existingSubscription = await Subscription.findById(id);
-
-    if (!existingSubscription) {
-      return res.status(404).json({
-        success: false,
-        message: "Subscription not found",
-      });
-    }
-
-    const updateData: any = { ...req.body };
-
-    // Use new plan or existing plan
-    const planToUse = plan || existingSubscription.plan;
-
-    // Use new billing cycle or existing billing cycle
-    const cycleToUse =
-      billing_cycle || existingSubscription.billing_cycle;
-
-    // FREE PLAN
-    if (planToUse === "free") {
-      updateData.plan = "free";
-      updateData.billing_cycle = null;
-      updateData.price = 0;
-      updateData.endDate = null;
-
-      if (startDate) {
-        updateData.startDate = new Date(startDate);
-      }
-    }
-
-    // PAID PLANS
-    else if (
-      planToUse === "pro" ||
-      planToUse === "enterprise"
-    ) {
-      if (
-        cycleToUse !== "monthly" &&
-        cycleToUse !== "yearly"
-      ) {
-        return res.status(400).json({
-          success: false,
-          message: "Billing cycle must be monthly or yearly.",
-        });
-      }
-
-      // Calculate price
-      let calculatedPrice = 0;
-
-      if (planToUse === "pro") {
-        calculatedPrice =
-          cycleToUse === "monthly" ? 499 : 4999;
-      } else if (planToUse === "enterprise") {
-        calculatedPrice =
-          cycleToUse === "monthly" ? 699 : 6999;
-      }
-
-      // Calculate dates
-      const start = startDate
-        ? new Date(startDate)
-        : existingSubscription.startDate || new Date();
-
-      if (isNaN(start.getTime())) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid start date.",
-        });
-      }
-
-      const end = new Date(start);
-
-      if (cycleToUse === "monthly") {
-        end.setMonth(end.getMonth() + 1);
-      } else {
-        end.setFullYear(end.getFullYear() + 1);
-      }
-
-      updateData.plan = planToUse;
-      updateData.billing_cycle = cycleToUse;
-      updateData.price = calculatedPrice;
-      updateData.startDate = start;
-      updateData.endDate = end;
-    }
-
-    // INVALID PLAN
-    else {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid subscription plan.",
-      });
-    }
-
-    // Update database
-    const updatedSubscription =
-      await Subscription.findByIdAndUpdate(
-        id,
-        { $set: updateData },
-        {
-          new: true,
-          runValidators: true,
-        }
-      );
-
-    return res.status(200).json({
-      success: true,
-      message: "Subscription updated successfully",
-      data: updatedSubscription,
-    });
-
   } catch (error: any) {
     return res.status(500).json({
       success: false,
-      message: "Failed to update subscription",
+      message: "Failed to fetch subscriptions.",
       error: error.message || error,
     });
   }
 };
 
 
-// Delete Subscription
-export const deleteSubscription = async (
+
+export const getMySubscription = async (
   req: Request,
   res: Response
 ) => {
   try {
-    const { id } = req.params;
+    const userId = req.user?.userId;
 
-    const subscription = await Subscription.findByIdAndDelete(id);
-
-    if (!subscription) {
-      return res.status(404).json({
+    if (!userId) {
+      return res.status(401).json({
         success: false,
-        message: "Subscription not found",
+        message: "Authentication required.",
       });
     }
 
+    // Process expiry before fetching current subscriptions
+    await handleSubscriptionExpiry(userId);
+
+    const subscriptions = await Subscription.find({
+      user: userId,
+    })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .lean();
+
     return res.status(200).json({
       success: true,
-      message: "Subscription deleted successfully",
+      data: subscriptions,
     });
-  } catch (error) {
+
+  } catch (error: any) {
+    console.error("Get My Subscription Error:", error);
+
     return res.status(500).json({
       success: false,
-      message: "Failed to delete subscription",
-      error,
+      message: "Failed to fetch your subscription.",
     });
   }
 };
 
+// --------------------------------------------------
+// GET SINGLE SUBSCRIPTION
+// --------------------------------------------------
+
+export const getSubscriptionById = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    const userId = req.user?.userId;
+    const id = req.params.id;
+
+if (typeof id !== "string" || !mongoose.Types.ObjectId.isValid(id)) {
+  return res.status(400).json({
+    success: false,
+    message: "Invalid subscription ID.",
+  });
+}
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Please login first.",
+      });
+    }
+
+    const subscription = await Subscription.findById(id)
+      .populate("user", "name email role");
+
+    if (!subscription) {
+      return res.status(404).json({
+        success: false,
+        message: "Subscription not found.",
+      });
+    }
+
+    const subscriptionUserId = (
+      subscription.user as any
+    )?._id?.toString() || subscription.user.toString();
+
+    // Users can only access their own subscription
+    if (
+      req.user?.role !== "admin" &&
+      subscriptionUserId !== userId
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "You cannot access this subscription.",
+      });
+    }
+
+    // Process expiry for the owner
+    if (subscriptionUserId === userId) {
+      await handleSubscriptionExpiry(userId);
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: subscription,
+    });
+  } catch (error: any) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch subscription.",
+      error: error.message || error,
+    });
+  }
+};
+
+// --------------------------------------------------
+// UPDATE SUBSCRIPTION
+// Plan/status/price changes are handled by payment flow.
+// --------------------------------------------------
+
+export const updateSubscription = async (
+  req: Request,
+  res: Response
+) => {
+  return res.status(405).json({
+    success: false,
+    message:
+      "Subscriptions cannot be manually updated. Plan changes must go through the payment process.",
+  });
+};
+
+// --------------------------------------------------
+// DELETE SUBSCRIPTION
+// Keep subscription history; do not delete records.
+// --------------------------------------------------
+
+export const deleteSubscription = async (
+  req: Request,
+  res: Response
+) => {
+  return res.status(405).json({
+    success: false,
+    message:
+      "Subscription records cannot be deleted because payment and subscription history must be preserved.",
+  });
+};

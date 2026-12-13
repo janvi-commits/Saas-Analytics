@@ -49,7 +49,13 @@ const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     localStorage.setItem('user', JSON.stringify(user));
 
     // Redirect to admin dashboard
-    navigate('/admin/overview', { replace: true });
+    if (user.role === 'admin') {
+  navigate('/admin/overview', { replace: true });
+} else if (user.role === 'user') {
+  navigate('/user/dashboard', { replace: true });
+} else {
+  setError('Invalid user role.');
+}
 
   } catch (error: unknown) {
     if (axios.isAxiosError(error)) {

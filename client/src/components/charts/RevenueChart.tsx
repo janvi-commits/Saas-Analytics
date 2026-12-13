@@ -52,9 +52,9 @@ const RevenueChart = () => {
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div className="rounded-xl bg-white p-5 shadow-sm dark:bg-gray-700">
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-gray-800">
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
           Revenue Overview
         </h2>
         <p className="mt-1 text-sm text-gray-500">

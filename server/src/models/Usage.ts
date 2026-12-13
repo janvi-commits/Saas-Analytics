@@ -43,6 +43,7 @@ const usageSchema = new Schema<IUsage>(
   { timestamps: true }
 );
 
+// One daily usage record per user per subscription
 usageSchema.index(
   { userId: 1, subscriptionId: 1, date: 1 },
   { unique: true }

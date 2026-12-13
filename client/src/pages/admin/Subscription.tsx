@@ -237,13 +237,13 @@ export default function Subscriptions() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8 dark:bg-gray-950">
       <div className="mx-auto max-w-7xl space-y-6">
 
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-gray-200">
               Subscriptions
             </h1>
             <p className="mt-1 text-sm text-slate-500">
@@ -275,7 +275,7 @@ export default function Subscriptions() {
         )}
 
         {/* Summary cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ">
           <StatCard
             title="Total Subscriptions"
             value={stats.total}
@@ -303,10 +303,10 @@ export default function Subscriptions() {
         </div>
 
         {/* Plan breakdown */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl bg-white p-5 shadow-sm  dark:bg-gray-800">
           <div className="mb-4 flex items-center gap-2">
             <Users size={19} className="text-slate-500" />
-            <h2 className="font-semibold text-slate-900">
+            <h2 className="font-semibold text-slate-900 dark:text-gray-200">
               Plan Distribution
             </h2>
           </div>
@@ -323,10 +323,10 @@ export default function Subscriptions() {
         </div>
 
         {/* Table section */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-3 border-b border-slate-100 p-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="overflow-hidden rounded-xl bg-white shadow-sm">
+          <div className="flex flex-col gap-3 border-b border-slate-100 p-5 lg:flex-row lg:items-center lg:justify-between dark:bg-gray-900">
             <div>
-              <h2 className="font-semibold text-slate-900">
+              <h2 className="font-semibold text-slate-900 dark:text-gray-200">
                 All Subscriptions
               </h2>
               <p className="mt-1 text-sm text-slate-500">
@@ -344,14 +344,14 @@ export default function Subscriptions() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search customer..."
-                  className="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 sm:w-56"
+                  className="w-full rounded-lg py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 sm:w-56 dark:bg-gray-600 dark:text-gray-100"
                 />
               </div>
 
               <select
                 value={planFilter}
                 onChange={(e) => setPlanFilter(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 dark:bg-gray-700 dark:text-gray-100"
               >
                 <option value="all">All Plans</option>
                 <option value="free">Free</option>
@@ -362,7 +362,7 @@ export default function Subscriptions() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500"
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 dark:bg-gray-700 dark:text-gray-100"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active</option>
@@ -407,27 +407,27 @@ export default function Subscriptions() {
 
                   <tbody className="divide-y divide-slate-100">
                     {paginatedSubscriptions.map((subscription) => (
-                      <tr key={subscription._id} className="hover:bg-slate-50/70">
-                        <td className="px-5 py-4">
-                          <p className="font-medium text-slate-900">
+                      <tr key={subscription._id} className="hover:bg-slate-50/70 dark:bg-gray-800 dark:hover:bg-gray-600">
+                        <td className="px-5 py-4 dark:text-gray-50">
+                          <p className="font-medium text-slate-900 dark:text-gray-50">
                             {subscription.user?.name || 'Unknown user'}
                           </p>
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-xs text-slate-500 dark:text-gray-400">
                             {subscription.user?.email || '—'}
                           </p>
                         </td>
 
-                        <td className="px-5 py-4">
+                        <td className="px-5 py-4 dark:text-gray-50">
                           <span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${planStyles[subscription.plan]}`}>
                             {subscription.plan}
                           </span>
                         </td>
 
-                        <td className="px-5 py-4 capitalize text-slate-600">
+                        <td className="px-5 py-4 capitalize text-slate-600 dark:text-gray-300">
                           {subscription.billing_cycle || '—'}
                         </td>
 
-                        <td className="px-5 py-4 font-medium text-slate-800">
+                        <td className="px-5 py-4 font-medium text-slate-800 dark:text-gray-300">
                           {formatPrice(subscription.price)}
                         </td>
 
@@ -437,11 +437,11 @@ export default function Subscriptions() {
                           </span>
                         </td>
 
-                        <td className="px-5 py-4 text-slate-600">
+                        <td className="px-5 py-4 text-slate-600 dark:text-gray-300">
                           {formatDate(subscription.startDate)}
                         </td>
 
-                        <td className="px-5 py-4 text-slate-600">
+                        <td className="px-5 py-4 text-slate-600 dark:text-gray-300">
                           {formatDate(subscription.endDate)}
                         </td>
 
@@ -461,7 +461,7 @@ export default function Subscriptions() {
               </div>
 
               {/* Pagination */}
-              <div className="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:bg-gray-800">
                 <p className="text-sm text-slate-500">
                   Showing{' '}
                   {filteredSubscriptions.length === 0
@@ -476,19 +476,19 @@ export default function Subscriptions() {
                   <button
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage((p) => p - 1)}
-                    className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-gray-300"
                   >
                     <ChevronLeft size={17} />
                   </button>
 
-                  <span className="px-2 text-sm text-slate-600">
+                  <span className="px-2 text-sm text-slate-600 dark:text-gray-300">
                     Page {currentPage} of {totalPages}
                   </span>
 
                   <button
                     disabled={currentPage === totalPages}
                     onClick={() => setCurrentPage((p) => p + 1)}
-                    className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-gray-300"
                   >
                     <ChevronRight size={17} />
                   </button>
@@ -661,12 +661,12 @@ function StatCard({
   iconBg: string;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-500">{title}</p>
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-transparent dark:bg-gray-800 dark:hover:border-gray-100">
+      <div className="flex items-center justify-between ">
+        <p className="text-sm font-medium text-slate-500 dark:text-gray-200">{title}</p>
         <div className={`rounded-lg p-2.5 ${iconBg}`}>{icon}</div>
       </div>
-      <p className="mt-4 text-2xl font-bold text-slate-900">{value}</p>
+      <p className="mt-4 text-2xl font-bold text-slate-900 dark:text-gray-200">{value}</p>
     </div>
   );
 }
@@ -682,12 +682,12 @@ function PlanCount({
   color: string;
 }) {
   return (
-    <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+    <div className="rounded-lg bg-slate-50 p-4 dark:bg-gray-700">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-600">{title}</p>
+        <p className="text-sm font-medium text-slate-600 dark:text-gray-100">{title}</p>
         <span className={`h-2.5 w-2.5 rounded-full ${color}`} />
       </div>
-      <p className="mt-2 text-2xl font-bold text-slate-900">{count}</p>
+      <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-gray-100">{count}</p>
     </div>
   );
 }

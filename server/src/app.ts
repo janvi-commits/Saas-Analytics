@@ -6,6 +6,9 @@ import paymentRoutes from "./routes/TransactionRoutes"
 import analyticsRoutes from "./routes/AnalyticsRoutes"
 import authRoutes from './routes/AuthRoutes';
 import transactionRoutes from './routes/TransactionRoutes';
+import usageRoutes from './routes/UsageRoutes';
+import profileRoutes from "./routes/ProfileRoutes";
+import searchRoutes from "./routes/SearchRoutes";
 
 
 const app = express();
@@ -18,6 +21,9 @@ app.use("/api/payment", paymentRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/transaction', transactionRoutes);
+app.use('/api/usage', usageRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/search", searchRoutes);
 
 app.get("/api/health", (req, res) => {
     res.json({

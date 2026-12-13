@@ -1,69 +1,111 @@
 
-import mongoose, { Schema } from 'mongoose';
+import mongoose, { Schema, Document } from "mongoose";
 
-interface Subs {
+export type PlanType = "free" | "pro" | "enterprise";
+
+export type BillingCycle = "monthly" | "yearly" | null;
+
+export type SubscriptionStatus =
+  | "pending"
+  | "active"
+  | "expired"
+  | "cancelled"
+  | "past_due";
+
+export interface ISubscription extends Document {
   user: mongoose.Types.ObjectId;
-  plan: 'free' | 'pro' | 'enterprise';
-  billing_cycle: 'monthly' | 'yearly' | null;
+  plan: PlanType;
+  billing_cycle: BillingCycle;
   price: number;
-  status: 'pending' | 'active' | 'expired' | 'cancelled' | 'past_due';
-  startDate: Date;
+  status: SubscriptionStatus;
+  startDate: Date | null;
   endDate: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
-export const SubscriptionSchema = new Schema<Subs>({
-  user: {
-    type: Schema.Types.ObjectId,
-    ref: 'User',
-    required: true,
-  },
+const subscriptionSchema = new Schema<ISubscription>(
+  {
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
 
-  plan: {
-    type: String,
-    enum: ['free', 'pro', 'enterprise'],
-    default: 'free',
-    required: true,
-  },
+    plan: {
+      type: String,
+      enum: ["free", "pro", "enterprise"],
+      required: true,
+    },
 
-  billing_cycle: {
-    type: String,
-    enum: ['monthly', 'yearly'],
-    default: null,
-    required: function (this: Subs) {
-      return this.plan !== 'free';
+    billing_cycle: {
+      type: String,
+      enum: ["monthly", "yearly", null],
+      default: null,
+      required: true,
+    },
+
+    price: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    status: {
+      type: String,
+      enum: [
+        "pending",
+        "active",
+        "expired",
+        "cancelled",
+        "past_due",
+      ],
+      default: "pending",
+      required: true,
+    },
+
+    startDate: {
+      type: Date,
+      default: null,
+    },
+
+    endDate: {
+      type: Date,
+      default: null,
     },
   },
+  {
+    timestamps: true,
+  }
+);
 
-  price: {
-    type: Number,
-    required: true,
-    min: 0,
-  },
-
-  status: {
-    type: String,
-    enum: ['pending', 'active', 'expired', 'cancelled', 'past_due'],
-    default: 'pending',
-    required: true,
-  },
-
-  startDate: {
-    type: Date,
-    required: true,
-  },
-
-  endDate: {
-    type: Date,
-    default: null,
-    required: function (this: Subs) {
-      return this.plan !== 'free';
+// One active subscription per user
+subscriptionSchema.index(
+  { user: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: "active",
     },
-  },
-});
+    name: "unique_active_subscription_per_user",
+  }
+);
 
-const Subscription = mongoose.model<Subs>(
-  'Subscription',
-  SubscriptionSchema
+// One pending subscription per user
+subscriptionSchema.index(
+  { user: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: "pending",
+    },
+    name: "unique_pending_subscription_per_user",
+  }
+);
+
+const Subscription = mongoose.model<ISubscription>(
+  "Subscription",
+  subscriptionSchema
 );
 
 export default Subscription;

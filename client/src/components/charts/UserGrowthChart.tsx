@@ -55,7 +55,7 @@ const UserGrowthChart = () => {
   return (
     <div className="w-full min-w-0">
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-gray-800">
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
           User Growth
         </h2>
         <p className="mt-1 text-sm text-gray-500">

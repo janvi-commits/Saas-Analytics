@@ -1,40 +1,34 @@
-   
+
 import api from './api';
 
-  export interface DashboardStats {
-    totalUsers: number;
-    newUsers: number;
-    activeSubscriptions: number;
-    totalRevenue: number;
-    mrr: number;
+// Dashboard Statistics
+export interface DashboardStats {
+  totalUsers: number;
+  newUsers: number;
+  activeSubscriptions: number;
+  totalRevenue: number;
+  mrr: number;
+}
+
+interface StatsResponse {
+  success: boolean;
+  data: DashboardStats;
+  message?: string;
+}
+
+export async function getDashboardStats(): Promise<DashboardStats> {
+  const response = await api.get<StatsResponse>('/analytics/stats');
+
+  if (!response.data.success) {
+    throw new Error(
+      response.data.message || 'Failed to fetch dashboard stats'
+    );
   }
 
-  interface StatsResponse {
-    success: boolean;
-    data: DashboardStats;
-    message?: string;
-  }
+  return response.data.data;
+}
 
-  export async function getDashboardStats(): Promise<DashboardStats> {
-    const baseUrl = import.meta.env.VITE_API_URL;
-
-    if (!baseUrl) {
-      throw new Error("VITE_API_URL is not configured");
-    }
-
-    const response = await fetch(`${baseUrl}/analytics/stats`);
-
-    const result: StatsResponse = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Failed to fetch dashboard stats");
-    }
-
-    return result.data;
-  }
-
-
-
+// Monthly Revenue
 export interface MonthlyRevenue {
   month: string;
   revenue: number;
@@ -60,8 +54,7 @@ export const getMonthlyRevenue = async (): Promise<MonthlyRevenue[]> => {
   return response.data.data;
 };
 
-
-
+// Monthly User Growth
 export interface MonthlyUserGrowth {
   month: string;
   users: number;

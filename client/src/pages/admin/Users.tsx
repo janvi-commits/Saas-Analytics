@@ -174,7 +174,7 @@ const Users = () => {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-300">
             Users Management
           </h1>
 
@@ -200,20 +200,20 @@ const Users = () => {
 
 
       {/* TOTAL USERS CARD */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
 
         <div className="flex items-center gap-4">
 
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ">
             <UsersRound size={24} />
           </div>
 
           <div>
-            <p className="text-sm font-medium text-gray-500">
+            <p className="text-sm font-medium text-gray-500 dark:text-gray-100">
               Total Users
             </p>
 
-            <h2 className="mt-1 text-2xl font-bold text-gray-900">
+            <h2 className="mt-1 text-2xl font-bold text-gray-900 dark:text-white">
               {loading && pagination.totalUsers === 0
                 ? '...'
                 : pagination.totalUsers}
@@ -226,14 +226,14 @@ const Users = () => {
 
 
       {/* SEARCH AND FILTER */}
-      <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:flex-row">
+      <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:flex-row dark:bg-gray-800 border-none">
 
         {/* SEARCH */}
-        <div className="relative flex-1">
+        <div className="relative flex-1 ">
 
           <Search
             size={18}
-            className="absolute top-1/2 left-3 -translate-y-1/2 text-gray-400"
+            className="absolute top-1/2 left-3 -translate-y-1/2 dark:text-white "
           />
 
           <input
@@ -241,7 +241,7 @@ const Users = () => {
             placeholder="Search by name or email..."
             value={search}
             onChange={(e) => handleSearch(e.target.value)}
-            className="h-11 w-full rounded-lg border border-gray-200 bg-white pr-4 pl-10 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            className="h-11 w-full rounded-lg border border-gray-300 bg-white pr-4 pl-10 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:bg-gray-700 dark:border-none dark:text-white"
           />
 
         </div>
@@ -251,7 +251,7 @@ const Users = () => {
         <select
           value={role}
           onChange={(e) => handleRoleChange(e.target.value)}
-          className="h-11 rounded-lg border border-gray-200 bg-white px-4 text-sm text-gray-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+          className="h-11 rounded-lg border border-gray-200 bg-white px-4 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:bg-gray-700 dark:border-none dark:text-white"
         >
           <option value="">All Roles</option>
           <option value="admin">Admin</option>
@@ -262,7 +262,7 @@ const Users = () => {
 
 
       {/* USERS TABLE */}
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
 
         <div className="border-b border-gray-200 px-5 py-4">
           <h2 className="font-semibold text-gray-800">
@@ -277,9 +277,9 @@ const Users = () => {
 
         <div className="overflow-x-auto">
 
-          <table className="w-full min-w-[750px] text-left">
+          <table className="w-full min-w-187.5 text-left">
 
-            <thead className="bg-gray-50">
+            <thead className="bg-gray-50 ">
 
               <tr>
                 <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
@@ -361,11 +361,11 @@ const Users = () => {
 
                 <tr
                   key={user._id}
-                  className="transition hover:bg-gray-50"
+                  className="transition hover:bg-gray-50 dark:hover:bg-gray-700 "
                 >
 
                   {/* NAME */}
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-4 ">
 
                     <div className="flex items-center gap-3">
 
@@ -373,7 +373,7 @@ const Users = () => {
                         {user.name.charAt(0)}
                       </div>
 
-                      <span className="text-sm font-semibold text-gray-800">
+                      <span className="text-sm font-semibold text-gray-600 dark:text-gray-300">
                         {user.name}
                       </span>
 
@@ -383,21 +383,21 @@ const Users = () => {
 
 
                   {/* EMAIL */}
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-4 dark:text-white">
 
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Mail size={15} className="text-gray-400" />
+                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                      <Mail size={15} className="text-gray-50" />
                       {user.email}
                     </div>
-
+ 
                   </td>
 
 
                   {/* COMPANY */}
                   <td className="px-6 py-4">
 
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Building2 size={15} className="text-gray-400" />
+                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                      <Building2 size={15} className="text-gray-50" />
                       {user.company || 'N/A'}
                     </div>
 
@@ -421,7 +421,7 @@ const Users = () => {
 
 
                   {/* JOINED DATE */}
-                  <td className="px-6 py-4 text-sm text-gray-600">
+                  <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">
                     {formatDate(user.createdAt)}
                   </td>
 
@@ -451,7 +451,7 @@ const Users = () => {
                 type="button"
                 disabled={!pagination.hasPrevPage || loading}
                 onClick={() => setPage((prev) => prev - 1)}
-                className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-50"
               >
                 <ChevronLeft size={16} />
                 Previous
@@ -461,7 +461,7 @@ const Users = () => {
                 type="button"
                 disabled={!pagination.hasNextPage || loading}
                 onClick={() => setPage((prev) => prev + 1)}
-                className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-50"
               >
                 Next
                 <ChevronRight size={16} />

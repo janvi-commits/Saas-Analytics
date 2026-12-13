@@ -1,71 +1,78 @@
 
-import mongoose, { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model, Document } from "mongoose";
 
 export interface ITransaction extends Document {
   userId: mongoose.Types.ObjectId;
   subscriptionId: mongoose.Types.ObjectId;
   amount: number;
   currency: string;
-  status: 'paid' | 'pending' | 'failed';
+  status: "paid" | "pending" | "failed";
   paymentGateway: string;
   razorpayOrderId: string;
-  razorpayPaymentId?: string;
+  razorpayPaymentId?: string | null;
   date: Date;
 }
 
-const transactionSchema = new Schema<ITransaction>({
-  userId: {
-    type: Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  },
+const transactionSchema = new Schema<ITransaction>(
+  {
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
 
-  subscriptionId: {
-    type: Schema.Types.ObjectId,
-    ref: 'Subscription',
-    required: true
-  },
+    subscriptionId: {
+      type: Schema.Types.ObjectId,
+      ref: "Subscription",
+      required: true,
+    },
 
-  amount: {
-    type: Number,
-    required: true
-  },
+    amount: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
 
-  currency: {
-    type: String,
-    default: 'INR'
-  },
+    currency: {
+      type: String,
+      default: "INR",
+      required: true,
+    },
 
-  status: {
-    type: String,
-    enum: ['paid', 'pending', 'failed'],
-    default: 'pending'
-  },
+    status: {
+      type: String,
+      enum: ["paid", "pending", "failed"],
+      default: "pending",
+      required: true,
+    },
 
-  paymentGateway: {
-    type: String,
-    default: 'razorpay'
-  },
+    paymentGateway: {
+      type: String,
+      default: "razorpay",
+      required: true,
+    },
 
-  razorpayOrderId: {
-    type: String,
-    required: true,
-    unique: true
-  },
+    razorpayOrderId: {
+      type: String,
+      required: true,
+      unique: true,
+    },
 
-  razorpayPaymentId: {
-    type: String,
-    default: null
-  },
+    razorpayPaymentId: {
+      type: String,
+      default: null,
+    },
 
-  date: {
-    type: Date,
-    default: Date.now
-  }
-});
+    date: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { timestamps: true }
+);
 
 const Transaction = model<ITransaction>(
-  'Transaction',
+  "Transaction",
   transactionSchema
 );
 

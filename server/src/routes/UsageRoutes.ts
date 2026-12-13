@@ -1,14 +1,23 @@
-import { Router } from 'express';
+
+import { Router } from "express";
 
 import {
   logUsage,
-  getUserUsageStats,
-} from '../controllers/UsageController';
+  getMyUsageStats,
+  getAdminUsageStats,
+} from "../controllers/UsageController";
+
+import { protect, adminOnly } from "../middleware/AuthMiddleware";
 
 const router = Router();
 
-router.post('/log-session', logUsage);
+// Authenticated user usage tracking
+router.post("/log", protect, logUsage);
 
-router.get('/stats/:userId', getUserUsageStats);
+// Logged-in user's own usage
+router.get("/me", protect, getMyUsageStats);
+
+// Admin-only usage analytics
+router.get("/admin", protect, adminOnly, getAdminUsageStats);
 
 export default router;

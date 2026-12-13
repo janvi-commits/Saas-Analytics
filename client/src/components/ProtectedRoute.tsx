@@ -1,6 +1,10 @@
 import { Navigate, Outlet } from 'react-router-dom';
 
-const ProtectedRoute = () => {
+interface ProtectedRouteProps {
+  allowedRoles: string[];
+}
+
+const ProtectedRoute = ({ allowedRoles }: ProtectedRouteProps) => {
   const token = localStorage.getItem('token');
   const storedUser = localStorage.getItem('user');
 
@@ -8,18 +12,23 @@ const ProtectedRoute = () => {
 
   try {
     user = storedUser ? JSON.parse(storedUser) : null;
-  } catch (error) {
-    console.error('Invalid user data:', error);
+  } catch {
+    user = null;
   }
 
   if (!token || !user) {
     return <Navigate to="/login" replace />;
   }
 
-  const role = user?.role?.toString().toLowerCase().trim();
+  const role = user?.role?.toLowerCase().trim();
 
-  if (role !== 'admin') {
-    return <Navigate to="/login" replace />;
+  if (!allowedRoles.includes(role)) {
+    return (
+      <Navigate
+        to={role === 'admin' ? '/admin/overview' : '/user/dashboard'}
+        replace
+      />
+    );
   }
 
   return <Outlet />;

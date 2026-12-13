@@ -102,14 +102,14 @@ const StatCard = ({
   subtitle: string;
   icon: React.ElementType;
 }) => (
-  <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+  <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
     <div className="flex items-start justify-between">
       <div>
-        <p className="text-sm font-medium text-gray-500">{title}</p>
-        <h2 className="mt-3 text-2xl font-bold text-gray-800">
+        <p className="text-sm font-medium text-gray-500 dark:text-gray-50">{title}</p>
+        <h2 className="mt-3 text-2xl font-bold text-gray-800 dark:text-gray-50">
           {value}
         </h2>
-        <p className="mt-2 text-xs text-gray-500">{subtitle}</p>
+        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{subtitle}</p>
       </div>
 
       <div className="rounded-lg bg-indigo-50 p-3">
@@ -178,7 +178,7 @@ const Revenue = () => {
       setTransactionsLoading(true);
       setTransactionsError('');
 
-      const response = await api.get('/transactions/recent', {
+      const response = await api.get('/transaction/recent', {
         params: {
           page: currentPage,
           limit: ITEMS_PER_PAGE,
@@ -216,7 +216,7 @@ const Revenue = () => {
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-300">
             Revenue Overview
           </h1>
           <p className="mt-1 text-sm text-gray-500">
@@ -295,15 +295,15 @@ const Revenue = () => {
 
       {/* Additional Revenue Information */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-blue-50 p-3">
               <Users size={21} className="text-blue-600" />
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">Total Users</p>
-              <h3 className="mt-1 text-xl font-bold text-gray-800">
+              <p className="text-sm text-gray-500 dark:text-gray-50">Total Users</p>
+              <h3 className="mt-1 text-xl font-bold text-gray-800 dark:text-gray-50">
                 {statsLoading
                   ? 'Loading...'
                   : (stats?.totalUsers ?? 0).toLocaleString('en-IN')}
@@ -312,15 +312,15 @@ const Revenue = () => {
           </div>
         </div>
 
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-purple-50 p-3">
               <TrendingUp size={21} className="text-purple-600" />
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">New Users</p>
-              <h3 className="mt-1 text-xl font-bold text-gray-800">
+              <p className="text-sm text-gray-500 dark:text-gray-50">New Users</p>
+              <h3 className="mt-1 text-xl font-bold text-gray-800 dark:text-gray-50">
                 {statsLoading
                   ? 'Loading...'
                   : (stats?.newUsers ?? 0).toLocaleString('en-IN')}
@@ -334,7 +334,7 @@ const Revenue = () => {
       </div>
 
       {/* Monthly Revenue Chart */}
-      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-800">
         <div className="mb-6">
           <h2 className="text-lg font-bold text-gray-800">
             Monthly Revenue
@@ -409,11 +409,11 @@ const Revenue = () => {
       </div>
 
       {/* Recent Transactions */}
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
 
-        <div className="flex flex-col justify-between gap-2 border-b border-gray-100 p-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-2 border-b border-gray-100 p-5 sm:flex-row sm:items-center ">
           <div>
-            <h2 className="text-lg font-bold text-gray-800">
+            <h2 className="text-lg font-bold text-gray-800 dark:text-gray-200">
               Recent Transactions
             </h2>
             <p className="mt-1 text-sm text-gray-500">
@@ -440,7 +440,7 @@ const Revenue = () => {
         )}
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[850px] text-left">
+          <table className="w-full min-w-212.5 text-left">
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -505,44 +505,44 @@ const Revenue = () => {
                   return (
                     <tr
                       key={transaction._id}
-                      className="transition hover:bg-gray-50"
+                      className="transition hover:bg-gray-50 hover:dark:bg-gray-600"
                     >
                       <td className="px-5 py-4">
-                        <p className="text-sm font-semibold text-gray-800">
+                        <p className="text-sm font-semibold dark:text-gray-50">
                           {customer?.name ?? 'Unknown User'}
                         </p>
 
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 text-xs text-gray-00 dark:text-gray-400">
                           {customer?.email ?? '-'}
                         </p>
                       </td>
 
                       <td className="px-5 py-4">
-                        <p className="text-sm font-medium capitalize text-gray-700">
+                        <p className="text-sm font-medium capitalize text-gray-700 dark:text-gray-50">
                           {subscription?.plan ?? '-'}
                         </p>
 
-                        <p className="mt-1 text-xs capitalize text-gray-500">
+                        <p className="mt-1 text-xs capitalize text-gray-500 dark:text-gray-400">
                           {subscription?.billing_cycle ?? '-'}
                         </p>
                       </td>
 
-                      <td className="px-5 py-4 text-sm font-semibold text-gray-800">
+                      <td className="px-5 py-4 text-sm font-semibold text-gray-800 dark:text-gray-50">
                         {formatCurrency(
                           transaction.amount,
                           transaction.currency || 'INR'
                         )}
                       </td>
 
-                      <td className="px-5 py-4 text-sm capitalize text-gray-600">
+                      <td className="px-5 py-4 text-sm capitalize text-gray-600 dark:text-gray-50">
                         {transaction.paymentGateway}
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td className="px-5 py-4 dark:text-gray-50">
                         <StatusBadge status={transaction.status} />
                       </td>
 
-                      <td className="px-5 py-4 text-sm text-gray-600">
+                      <td className="px-5 py-4 text-sm text-gray-600 dark:text-gray-50">
                         {formatDate(transaction.date)}
                       </td>
                     </tr>
@@ -564,7 +564,7 @@ const Revenue = () => {
               <button
                 onClick={() => setPage((prev) => Math.max(1, prev - 1))}
                 disabled={!pagination.hasPrevPage}
-                className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-50"
               >
                 <ChevronLeft size={16} />
                 Previous
@@ -577,7 +577,7 @@ const Revenue = () => {
                   )
                 }
                 disabled={!pagination.hasNextPage}
-                className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-50"
               >
                 Next
                 <ChevronRight size={16} />
