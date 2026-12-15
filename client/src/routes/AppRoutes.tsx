@@ -19,6 +19,9 @@ import Plans from '../pages/user/Plans';
 import Dashboard from '../pages/user/Dashboard';
 import Transactions from "../pages/user/Transactions";
 
+import Signup from '../pages/auth/Signup';
+import ForgotPassword from '../pages/auth/ForgotPassword';
+import ResetPassword from '../pages/auth/ResetPassword';
 const Placeholder = ({ title }: { title: string }) => (
   <div className="rounded-xl bg-white p-6 shadow-sm">
     <h1 className="text-2xl font-semibold text-gray-800">
@@ -65,6 +68,11 @@ const AppRoutes = () => {
     
   </Route>
 </Route>
+
+<Route path="/login" element={<Login />} />
+<Route path="/signup" element={<Signup />} />
+<Route path="/forgot-password" element={<ForgotPassword />} />
+<Route path="/reset-password" element={<ResetPassword />} />
 
       {/* Unknown Routes */}
       <Route path="*" element={<Navigate to="/login" replace />} />

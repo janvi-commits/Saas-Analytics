@@ -13,7 +13,6 @@ import {
 
 import api from '../../services/api';
 
-// User Type
 interface User {
   _id: string;
   name: string;
@@ -23,7 +22,6 @@ interface User {
   createdAt: string;
 }
 
-// Pagination Type
 interface Pagination {
   totalUsers: number;
   totalPages: number;
@@ -33,7 +31,6 @@ interface Pagination {
   hasPrevPage: boolean;
 }
 
-// API Response Type
 interface UsersResponse {
   success: boolean;
   users: User[];
@@ -41,11 +38,12 @@ interface UsersResponse {
 }
 
 const Users = () => {
-  // States
   const [users, setUsers] = useState<User[]>([]);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [role, setRole] = useState('');
   const [page, setPage] = useState(1);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [pagination, setPagination] = useState<Pagination>({
     totalUsers: 0,
@@ -59,41 +57,16 @@ const Users = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Fetch Users From Backend
-  const fetchUsers = async () => {
-    try {
-      setLoading(true);
-      setError('');
+  // Debounce search: wait 400ms after typing stops
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 400);
 
-      const response = await api.get<UsersResponse>('/users', {
-        params: {
-          search: search.trim(),
-          role: role || undefined,
-          page,
-          limit: 10,
-        },
-      });
+    return () => clearTimeout(timer);
+  }, [search]);
 
-      setUsers(response.data.users);
-      setPagination(response.data.pagination);
-
-    } catch (error: unknown) {
-      if (axios.isAxiosError(error)) {
-        setError(
-          error.response?.data?.message ||
-          'Failed to fetch users. Please try again.'
-        );
-      } else {
-        setError('Something went wrong.');
-      }
-
-      setUsers([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Fetch whenever search, role or page changes
+  // Fetch users when filters, page or debounced search changes
   useEffect(() => {
     let cancelled = false;
 
@@ -104,7 +77,7 @@ const Users = () => {
 
         const response = await api.get<UsersResponse>('/users', {
           params: {
-            search: search.trim(),
+            search: debouncedSearch,
             role: role || undefined,
             page,
             limit: 10,
@@ -115,13 +88,12 @@ const Users = () => {
           setUsers(response.data.users);
           setPagination(response.data.pagination);
         }
-
       } catch (error: unknown) {
         if (!cancelled) {
           if (axios.isAxiosError(error)) {
             setError(
               error.response?.data?.message ||
-              'Failed to fetch users. Please try again.'
+                'Failed to fetch users. Please try again.'
             );
           } else {
             setError('Something went wrong.');
@@ -129,7 +101,6 @@ const Users = () => {
 
           setUsers([]);
         }
-
       } finally {
         if (!cancelled) {
           setLoading(false);
@@ -142,7 +113,7 @@ const Users = () => {
     return () => {
       cancelled = true;
     };
-  }, [search, role, page]);
+  }, [debouncedSearch, role, page, refreshKey]);
 
   // Search Handler
   const handleSearch = (value: string) => {
@@ -154,6 +125,11 @@ const Users = () => {
   const handleRoleChange = (value: string) => {
     setRole(value);
     setPage(1);
+  };
+
+  // Refresh Handler
+  const handleRefresh = () => {
+    setRefreshKey((prev) => prev + 1);
   };
 
   // Date Formatter
@@ -172,7 +148,6 @@ const Users = () => {
 
       {/* PAGE HEADING */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-300">
             Users Management
@@ -185,7 +160,7 @@ const Users = () => {
 
         <button
           type="button"
-          onClick={fetchUsers}
+          onClick={handleRefresh}
           disabled={loading}
           className="flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:opacity-50"
         >
@@ -195,16 +170,12 @@ const Users = () => {
           />
           Refresh
         </button>
-
       </div>
-
 
       {/* TOTAL USERS CARD */}
       <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-
         <div className="flex items-center gap-4">
-
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
             <UsersRound size={24} />
           </div>
 
@@ -219,21 +190,17 @@ const Users = () => {
                 : pagination.totalUsers}
             </h2>
           </div>
-
         </div>
-
       </div>
-
 
       {/* SEARCH AND FILTER */}
       <div className="flex flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:flex-row dark:bg-gray-800 border-none">
 
         {/* SEARCH */}
-        <div className="relative flex-1 ">
-
+        <div className="relative flex-1">
           <Search
             size={18}
-            className="absolute top-1/2 left-3 -translate-y-1/2 dark:text-white "
+            className="absolute top-1/2 left-3 -translate-y-1/2 dark:text-white"
           />
 
           <input
@@ -243,9 +210,7 @@ const Users = () => {
             onChange={(e) => handleSearch(e.target.value)}
             className="h-11 w-full rounded-lg border border-gray-300 bg-white pr-4 pl-10 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:bg-gray-700 dark:border-none dark:text-white"
           />
-
         </div>
-
 
         {/* ROLE FILTER */}
         <select
@@ -257,30 +222,32 @@ const Users = () => {
           <option value="admin">Admin</option>
           <option value="user">User</option>
         </select>
-
       </div>
-
 
       {/* USERS TABLE */}
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
 
-        <div className="border-b border-gray-200 px-5 py-4">
-          <h2 className="font-semibold text-gray-800">
-            All Users
-          </h2>
+        <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+          <div>
+            <h2 className="font-semibold text-gray-800 dark:text-white">
+              All Users
+            </h2>
 
-          <p className="mt-1 text-xs text-gray-500">
-            Showing {users.length} of {pagination.totalUsers} users
-          </p>
+            <p className="mt-1 text-xs text-gray-500">
+              Showing {users.length} of {pagination.totalUsers} users
+            </p>
+          </div>
+
+          {loading && users.length > 0 && (
+            <span className="text-xs font-medium text-indigo-600">
+              Updating...
+            </span>
+          )}
         </div>
 
-
         <div className="overflow-x-auto">
-
           <table className="w-full min-w-187.5 text-left">
-
-            <thead className="bg-gray-50 ">
-
+            <thead className="bg-gray-50 dark:bg-gray-700">
               <tr>
                 <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
                   User
@@ -302,14 +269,12 @@ const Users = () => {
                   Joined Date
                 </th>
               </tr>
-
             </thead>
 
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
 
-            <tbody className="divide-y divide-gray-100">
-
-              {/* LOADING */}
-              {loading && (
+              {/* INITIAL LOADING */}
+              {loading && users.length === 0 && !error && (
                 <tr>
                   <td
                     colSpan={5}
@@ -320,20 +285,17 @@ const Users = () => {
                 </tr>
               )}
 
-
               {/* ERROR */}
               {!loading && error && (
                 <tr>
-                  <td
-                    colSpan={5}
-                    className="px-6 py-12 text-center"
-                  >
+                  <td colSpan={5} className="px-6 py-12 text-center">
                     <p className="text-sm text-red-600">
                       {error}
                     </p>
 
                     <button
-                      onClick={fetchUsers}
+                      type="button"
+                      onClick={handleRefresh}
                       className="mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-800"
                     >
                       Try Again
@@ -341,7 +303,6 @@ const Users = () => {
                   </td>
                 </tr>
               )}
-
 
               {/* EMPTY STATE */}
               {!loading && !error && users.length === 0 && (
@@ -355,98 +316,74 @@ const Users = () => {
                 </tr>
               )}
 
-
               {/* USER DATA */}
-              {!loading && !error && users.map((user) => (
+              {!error &&
+                users.map((user) => (
+                  <tr
+                    key={user._id}
+                    className="transition hover:bg-gray-50 dark:hover:bg-gray-700"
+                  >
+                    {/* NAME */}
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold uppercase text-indigo-700">
+                          {user.name.charAt(0)}
+                        </div>
 
-                <tr
-                  key={user._id}
-                  className="transition hover:bg-gray-50 dark:hover:bg-gray-700 "
-                >
-
-                  {/* NAME */}
-                  <td className="px-6 py-4 ">
-
-                    <div className="flex items-center gap-3">
-
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold uppercase text-indigo-700">
-                        {user.name.charAt(0)}
+                        <span className="text-sm font-semibold text-gray-600 dark:text-gray-300">
+                          {user.name}
+                        </span>
                       </div>
+                    </td>
 
-                      <span className="text-sm font-semibold text-gray-600 dark:text-gray-300">
-                        {user.name}
+                    {/* EMAIL */}
+                    <td className="px-6 py-4 dark:text-white">
+                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                        <Mail size={15} className="text-gray-400" />
+                        {user.email}
+                      </div>
+                    </td>
+
+                    {/* COMPANY */}
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                        <Building2 size={15} className="text-gray-400" />
+                        {user.company || 'N/A'}
+                      </div>
+                    </td>
+
+                    {/* ROLE */}
+                    <td className="px-6 py-4">
+                      <span
+                        className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                          user.role === 'admin'
+                            ? 'bg-purple-100 text-purple-700'
+                            : 'bg-blue-100 text-blue-700'
+                        }`}
+                      >
+                        {user.role === 'admin' ? 'Admin' : 'User'}
                       </span>
+                    </td>
 
-                    </div>
-
-                  </td>
-
-
-                  {/* EMAIL */}
-                  <td className="px-6 py-4 dark:text-white">
-
-                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                      <Mail size={15} className="text-gray-50" />
-                      {user.email}
-                    </div>
- 
-                  </td>
-
-
-                  {/* COMPANY */}
-                  <td className="px-6 py-4">
-
-                    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                      <Building2 size={15} className="text-gray-50" />
-                      {user.company || 'N/A'}
-                    </div>
-
-                  </td>
-
-
-                  {/* ROLE */}
-                  <td className="px-6 py-4">
-
-                    <span
-                      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                        user.role === 'admin'
-                          ? 'bg-purple-100 text-purple-700'
-                          : 'bg-blue-100 text-blue-700'
-                      }`}
-                    >
-                      {user.role === 'admin' ? 'Admin' : 'User'}
-                    </span>
-
-                  </td>
-
-
-                  {/* JOINED DATE */}
-                  <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">
-                    {formatDate(user.createdAt)}
-                  </td>
-
-                </tr>
-
-              ))}
-
+                    {/* JOINED DATE */}
+                    <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">
+                      {formatDate(user.createdAt)}
+                    </td>
+                  </tr>
+                ))}
             </tbody>
-
           </table>
-
         </div>
 
-
-        {/* PAGINATION */}
-        {!loading && !error && (
+        {/* PAGINATION - Keep layout stable during search */}
+        {!error && (
           <div className="flex flex-col justify-between gap-4 border-t border-gray-200 px-5 py-4 sm:flex-row sm:items-center">
-
             <p className="text-sm text-gray-500">
               Page {pagination.totalPages === 0 ? 0 : page} of{' '}
               {pagination.totalPages}
             </p>
 
             <div className="flex items-center gap-2">
-
               <button
                 type="button"
                 disabled={!pagination.hasPrevPage || loading}
@@ -466,14 +403,10 @@ const Users = () => {
                 Next
                 <ChevronRight size={16} />
               </button>
-
             </div>
-
           </div>
         )}
-
       </div>
-
     </div>
   );
 };

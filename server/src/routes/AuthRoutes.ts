@@ -3,6 +3,9 @@ import express from 'express';
 import {
   registerUser,
   loginUser,
+  forgotPassword,
+  resetPassword,
+  
 } from '../controllers/AuthController';
 
 import { protect, adminOnly } from '../middleware/AuthMiddleware';
@@ -28,5 +31,8 @@ router.get('/test-admin', protect, adminOnly, (req, res) => {
     user: req.user,
   });
 });
+
+router.post('/forgot-password', forgotPassword);
+router.post('/reset-password', resetPassword);
 
 export default router;

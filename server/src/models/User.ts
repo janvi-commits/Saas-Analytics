@@ -5,7 +5,9 @@
     email: string;
     password: string;
     role : "admin" | "user";
-    company : string
+    company : string;
+    resetPasswordToken?: string;
+resetPasswordExpires?: Date;
   }
 
   const userSchema = new Schema<IUser>(
@@ -35,7 +37,17 @@
 
       company: {
         type: String,
-      }
+      },
+
+      resetPasswordToken: {
+        type: String,
+        select: false,
+        },
+        
+        resetPasswordExpires: {
+          type: Date,
+          select: false,
+        },
     },
     {
       timestamps: true,

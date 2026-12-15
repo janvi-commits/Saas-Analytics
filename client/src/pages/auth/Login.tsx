@@ -15,6 +15,8 @@ import {
 import api from '../../services/api';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -77,102 +79,93 @@ const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
   return (
     <main className="grid min-h-screen grid-cols-1 bg-white lg:grid-cols-2">
 
-      {/* LEFT SIDE - MASCOT SECTION */}
 
-      <section className="relative flex min-h-screen flex-col overflow-hidden bg-linear-to-br from-indigo-950 via-indigo-800 to-violet-600 px-8 py-8 text-white sm:px-12 lg:px-14">
+{/* LEFT SIDE - MASCOT SECTION */}
 
-        {/* Decorative Background Circles */}
+<section className="relative flex min-h-screen flex-col overflow-hidden bg-linear-to-br from-indigo-950 via-indigo-800 to-violet-600 px-8 py-8 text-white sm:px-12 lg:px-14">
 
-        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
+  {/* Decorative Background Circles */}
 
-        <div className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-violet-300/10 blur-3xl" />
+  <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
 
-        {/* Brand */}
+  <div className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-violet-300/10 blur-3xl" />
 
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
-            <BarChart3 size={25} />
-          </div>
+  {/* Brand */}
 
-          <span className="text-xl font-bold tracking-wide">
-            AnalyticsPro
+  <div className="relative z-10 flex items-center gap-3">
+    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
+      <BarChart3 size={25} />
+    </div>
+
+    <span className="text-xl font-bold tracking-wide">
+      AnalyticsPro
+    </span>
+  </div>
+
+  {/* INTRODUCTION + MASCOT */}
+
+  <div className="relative z-10 mt-10 flex flex-1 flex-col justify-center lg:mt-13">
+
+    <div className="flex flex-col items-center gap-5 min-[640px]:max-[1023px]:flex-row min-[640px]:max-[1023px]:items-center min-[640px]:max-[1023px]:gap-3">
+
+      {/* INTRODUCTION */}
+
+      <div className="w-full max-w-lg min-[640px]:max-[1023px]:flex-1">
+
+        <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold tracking-widest text-indigo-100 backdrop-blur-sm">
+          <Sparkles size={15} />
+          YOUR BUSINESS, SIMPLIFIED
+        </span>
+
+        <h1 className="mt-5 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl lg:mt-6 lg:text-5xl">
+          Make smarter
+          <br />
+          decisions with
+          <br />
+          <span className="text-violet-300">
+            your data.
           </span>
-        </div>
+        </h1>
 
-        {/* Introduction */}
+        <p className="mt-4 max-w-md text-sm leading-7 text-indigo-100 sm:text-base">
+          Track performance, understand your audience
+          and grow your business with powerful analytics.
+        </p>
 
-        <div className="relative z-10 mt-10 max-w-lg lg:mt-13">
+      </div>
 
-          <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold tracking-widest text-indigo-100 backdrop-blur-sm">
-            <Sparkles size={15} />
-            YOUR BUSINESS, SIMPLIFIED
-          </span>
+      {/* ROBOT MASCOT */}
 
-          <h1 className="mt-6 text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
-            Make smarter
-            <br />
-            decisions with
-            <br />
-            <span className="text-violet-300">
-              your data.
-            </span>
-          </h1>
+      <div className="relative flex w-full flex-col items-center justify-center py-4 min-[640px]:max-[1023px]:w-[42%] min-[640px]:max-[1023px]:shrink-0 min-[640px]:max-[1023px]:py-0">
 
-          <p className="mt-5 max-w-md text-sm leading-7 text-indigo-100 sm:text-base">
-            Track performance, understand your audience
-            and grow your business with powerful analytics.
-          </p>
+        <img
+          src="/images/mascot.gif"
+          alt="Cheerful AnalyticsPro robot mascot"
+          className="w-84 max-w-full object-contain drop-shadow-2xl sm:w-92 min-[640px]:max-[1023px]:w-full min-[640px]:max-[1023px]:max-w-90 lg:w-2xl"
+        />
 
-        </div>
+        <p className="mt-2 text-center text-xs font-medium text-indigo-100 sm:text-sm">
+          Your data is ready. Let's get started!
+        </p>
 
-        {/* CHEERFUL ANIMATED MASCOT */}
+        {/* Decorative Sparkles */}
 
-        <div className="relative flex min-h-75 flex-1 flex-col items-center justify-center py-8">
+        <span className="absolute left-[8%] top-[15%] text-3xl text-yellow-200 animate-pulse">
+          ✦
+        </span>
 
-          {/* Greeting Bubble */}
+        <span className="absolute right-[8%] bottom-[20%] text-2xl text-violet-200 animate-pulse">
+          ✧
+        </span>
 
-          {/* <div className="absolute top-5 z-10 flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-indigo-700 shadow-xl shadow-indigo-950/20 sm:top-8">
-            Hey, welcome back!
+      </div>
 
-            <span className="inline-block origin-bottom-right animate-[wave_1.5s_ease-in-out_infinite]">
-              👋
-            </span>
-          </div> */}
+    </div>
 
-          {/* Mascot GIF */}
+  </div>
 
-          <img
-            src="/images/mascot.gif"
-            alt="Cheerful AnalyticsPro robot mascot"
-            className="mt-2 w-3xl max-w-full object-contain drop-shadow-2xl sm:w-72 lg:w-2xl"
-          />
+</section>
 
-          <p className="mt-3 text-center text-sm font-medium text-indigo-100">
-            Your data is ready. Let's get started!
-          </p>
-
-          {/* Decorative Sparkles */}
-
-          <span className="absolute left-[12%] top-[38%] text-3xl text-yellow-200 animate-pulse">
-            ✦
-          </span>
-
-          <span className="absolute right-[13%] bottom-[28%] text-2xl text-violet-200 animate-pulse">
-            ✧
-          </span>
-
-        </div>
-
-        {/* Left Footer */}
-
-        {/* <div className="relative z-10 flex items-center gap-2 border-t border-white/15 pt-5 text-xs text-indigo-100 sm:text-sm">
-          <ShieldCheck size={18} />
-          <span>
-            Secure access to your analytics dashboard
-          </span>
-        </div> */}
-
-      </section>
 
 
       {/* RIGHT SIDE - LOGIN FORM */}
@@ -233,7 +226,7 @@ const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
                 Email address
               </label>
 
-              <div className="flex h-14 items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 transition-all duration-200 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-100">
+              <div className="flex h-14 items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 transition-all duration-200 ">
 
                 <Mail
                   size={19}
@@ -334,12 +327,12 @@ const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 
               </label>
 
-              <button
-                type="button"
-                className="text-sm font-semibold text-indigo-600 transition hover:text-indigo-800"
-              >
-                Forgot password?
-              </button>
+             <Link
+  to="/forgot-password"
+  className="text-sm font-semibold text-indigo-600 transition hover:text-indigo-800"
+>
+  Forgot password?
+</Link>
 
             </div>
 
@@ -393,10 +386,15 @@ const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 
           {/* BOTTOM TEXT */}
 
-          <p className="mt-12 text-center text-xs leading-6 text-gray-400">
-            Access is managed by your administrator.
-          </p>
-
+<p className="mt-8 text-center text-sm text-gray-500">
+  Don't have an account?{' '}
+  <Link
+    to="/signup"
+    className="font-bold text-indigo-600 transition hover:text-indigo-800"
+  >
+    Create account
+  </Link>
+</p>
         </div>
 
       </section>
