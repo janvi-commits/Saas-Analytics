@@ -107,11 +107,6 @@ const handleChoosePlan = async (plan: (typeof plans)[number]) => {
     setLoadingPlan(plan.value);
     setMessage("");
 
-    const price =
-      billingCycle === "monthly"
-        ? plan.monthlyPrice
-        : plan.yearlyPrice;
-
     // Step 1: Create subscription
     const subscriptionResponse = await api.post(
       "/subscription/create",

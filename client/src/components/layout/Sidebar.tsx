@@ -5,11 +5,9 @@ import {
   Users,
   Wallet,
   CreditCard,
-  Activity,
   Receipt,
   Settings,
-  BarChart3,
-  X,
+  BarChart3
 } from "lucide-react";
 
 interface SidebarProps {

@@ -5,8 +5,7 @@ import {
   CreditCard,
   BarChart3,
   Settings,
-  ReceiptText,
-  X,
+  ReceiptText
 } from "lucide-react";
 
 interface UserSidebarProps {

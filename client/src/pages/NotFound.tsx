@@ -16,14 +16,9 @@ const NotFound = () => {
       : '/login';
 
   return (
-    <main className="flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-800 to-violet-600 px-5 py-12 text-white">
+    <main className="flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-br from-indigo-950 via-indigo-800 to-violet-600 px-5 py-12 text-white">
 
       <div className="w-full max-w-xl text-center">
-{/* 
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold">
-          <span className="h-2 w-2 rounded-full bg-violet-300" />
-          AnalyticsPro
-        </div> */}
 
         <h1 className="text-8xl font-extrabold tracking-tight text-violet-300 sm:text-9xl">
           404
