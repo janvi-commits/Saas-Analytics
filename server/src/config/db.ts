@@ -1,19 +1,39 @@
-import mongoose from 'mongoose'
+
+import mongoose from "mongoose";
 import dotenv from "dotenv";
 
 dotenv.config();
-console.log("MONGO_URI exists:", !!process.env.MONGO_URI);
 
-const connectDB = async() => {
-  try {
-    await mongoose.connect(process.env.MONGO_URI as string);
+let connectionPromise: Promise<typeof mongoose> | null = null;
 
-    console.log("Mongodb connected successfully");
-  } catch (error) {
-    console.error("MongoDB connection failed ❌", error);
-    process.exit(1);
+const connectDB = async (): Promise<typeof mongoose> => {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose;
   }
-    
-}
 
-export default connectDB 
+  const mongoURI = process.env.MONGO_URI;
+
+  if (!mongoURI) {
+    throw new Error("MONGO_URI is missing in environment variables");
+  }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose
+      .connect(mongoURI, {
+        serverSelectionTimeoutMS: 10000,
+      })
+      .then((connection) => {
+        console.log("MongoDB connected successfully");
+        return connection;
+      })
+      .catch((error) => {
+        connectionPromise = null;
+        console.error("MongoDB connection failed:", error);
+        throw error;
+      });
+  }
+
+  return connectionPromise;
+};
+
+export default connectDB;

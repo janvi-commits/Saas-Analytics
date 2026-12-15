@@ -92,7 +92,22 @@ export const createSubscription = async (
       });
     }
 
-    const { plan, billing_cycle } = req.body;
+const { plan } = req.body;
+
+const billing_cycle =
+  plan === "free" ? null : req.body.billing_cycle;
+
+// Validate billing cycle only for paid plans
+if (
+  plan !== "free" &&
+  !["monthly", "yearly"].includes(billing_cycle)
+) {
+  return res.status(400).json({
+    success: false,
+    message: "Valid billing cycle is required.",
+  });
+}
+
 
     // Validate plan
     if (!["free", "pro", "enterprise"].includes(plan)) {
@@ -113,12 +128,12 @@ export const createSubscription = async (
       });
     }
 
-    if (plan === "free" && billing_cycle !== null) {
-      return res.status(400).json({
-        success: false,
-        message: "Free plan does not require a billing cycle.",
-      });
-    }
+    // if (plan === "free" && billing_cycle !== null) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     message: "Free plan does not require a billing cycle.",
+    //   });
+    // }
 
     // First, process an expired subscription if necessary
     const activeSubscription =

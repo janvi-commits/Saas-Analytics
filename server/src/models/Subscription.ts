@@ -42,7 +42,7 @@ const subscriptionSchema = new Schema<ISubscription>(
       type: String,
       enum: ["monthly", "yearly", null],
       default: null,
-      required: true,
+      required: false,
     },
 
     price: {
