@@ -36,7 +36,9 @@ const NotFound = () => {
 
         <div className="my-5 flex justify-center">
           <img
-            src="/images/oops-robot.gif"
+
+
+src="/images/oops-robot.gif"
             alt="AnalyticsPro robot mascot"
              className="w-72 max-w-full object-contain drop-shadow-2xl sm:w-80 md:w-96"
           />

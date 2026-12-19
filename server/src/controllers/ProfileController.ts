@@ -75,9 +75,34 @@ export const updateMyProfile = async (req: Request, res: Response) => {
   }
 };
 
+
 export const changeMyPassword = async (req: Request, res: Response) => {
   try {
     const { currentPassword, newPassword } = req.body;
+
+    const user = await User.findById(req.user?.userId);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    // Block password changes for the public demo admin account
+    const demoAdminEmail = process.env.ADMIN_EMAIL?.toLowerCase();
+
+    if (
+      user.role === "admin" &&
+      demoAdminEmail &&
+      user.email.toLowerCase() === demoAdminEmail
+    ) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Password changes are temporarily disabled for security reasons on this demo account.",
+      });
+    }
 
     if (!currentPassword || !newPassword) {
       return res.status(400).json({
@@ -97,15 +122,6 @@ export const changeMyPassword = async (req: Request, res: Response) => {
       return res.status(400).json({
         success: false,
         message: "New password must be different from current password",
-      });
-    }
-
-    const user = await User.findById(req.user?.userId);
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
       });
     }
 
@@ -131,9 +147,10 @@ export const changeMyPassword = async (req: Request, res: Response) => {
   } catch (error) {
     console.error("Change password error:", error);
 
-    return res.status(500).json({
-      success: false,
-      message: "Failed to change password",
-    });
+    return res.status(403).json({
+  success: false,
+  message:
+    "Password changes are temporarily disabled for this demo admin account."
+});
   }
 };

@@ -20,6 +20,51 @@ import {
   type UserProfile,
 } from "../services/profileService";
 
+const inputClass =
+  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20";
+
+  const PasswordInput = ({
+    label,
+    value,
+    onChange,
+    visible,
+    toggleVisibility,
+    placeholder,
+  }: {
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    visible: boolean;
+    toggleVisibility: () => void;
+    placeholder: string;
+  }) => (
+    <div>
+      <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+        {label}
+      </label>
+
+      <div className="relative">
+        <input
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={`${inputClass} pr-12`}
+          required
+        />
+
+
+        <button
+          type="button"
+          onClick={toggleVisibility}
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+          aria-label={visible ? "Hide password" : "Show password"}
+        >
+          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
+    </div>
+  );
 
 const Settings = () => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -147,53 +192,9 @@ const Settings = () => {
     }
   };
 
-  const inputClass =
-  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:border-slate-600 dark:bg-slate-700 dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20";
-
   const readOnlyClass =
   "w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500 outline-none dark:border-slate-600 dark:bg-slate-700 dark:text-gray-300";
 
-  const PasswordInput = ({
-    label,
-    value,
-    onChange,
-    visible,
-    toggleVisibility,
-    placeholder,
-  }: {
-    label: string;
-    value: string;
-    onChange: (value: string) => void;
-    visible: boolean;
-    toggleVisibility: () => void;
-    placeholder: string;
-  }) => (
-    <div>
-      <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-        {label}
-      </label>
-
-      <div className="relative">
-        <input
-          type={visible ? "text" : "password"}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className={`${inputClass} pr-12`}
-          required
-        />
-
-        <button
-          type="button"
-          onClick={toggleVisibility}
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
-          aria-label={visible ? "Hide password" : "Show password"}
-        >
-          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
-        </button>
-      </div>
-    </div>
-  );
 
   if (loading) {
     return (
@@ -278,7 +279,7 @@ const Settings = () => {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Enter your name"
-                className={inputClass} dark:bg-gray-600
+                className={inputClass}
                 required
               />
             </div>
@@ -358,6 +359,11 @@ const Settings = () => {
               <p className="mt-1 text-sm text-gray-500">
                 Keep your account secure with a strong password.
               </p>
+                {profile.role === "admin" && (
+    <p className="mt-2 text-sm text-amber-600">
+      Password changes are temporarily disabled for this demo admin account.
+    </p>
+  )}
             </div>
           </div>
         </div>
@@ -405,19 +411,18 @@ const Settings = () => {
           </p>
 
           <div className="flex justify-end border-t border-gray-100 pt-5">
-            <button
-              type="submit"
-              disabled={
-                changingPassword ||
-                !currentPassword ||
-                !newPassword ||
-                !confirmPassword
-              }
-              className="flex items-center gap-2 rounded-xl bg-gray-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <LockKeyhole size={17} />
-              {changingPassword ? "Updating..." : "Update Password"}
-            </button>
+<button
+  type="submit"
+  disabled={profile.role === "admin" || changingPassword}
+  className={`rounded-lg px-5 py-2.5 text-sm font-semibold text-white ${
+    profile.role === "admin"
+      ? "cursor-not-allowed bg-gray-400 opacity-60"
+      : "bg-indigo-600 hover:bg-indigo-700"
+  }`}
+>
+  Update Password
+</button>
+
           </div>
         </form>
       </section>

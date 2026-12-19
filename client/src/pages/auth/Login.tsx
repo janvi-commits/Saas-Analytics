@@ -104,7 +104,7 @@ const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 
   {/* INTRODUCTION + MASCOT */}
 
-  <div className="relative z-10 mt-10 flex flex-1 flex-col justify-center lg:mt-13">
+  <div className="relative z-8 md:mt-10 flex flex-1 flex-col justify-center lg:mt-13">
 
     <div className="flex flex-col items-center gap-5 min-[640px]:max-[1023px]:flex-row min-[640px]:max-[1023px]:items-center min-[640px]:max-[1023px]:gap-3">
 
@@ -206,6 +206,54 @@ const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
             </p>
 
           </div>
+
+
+
+{/* DEMO ADMIN CREDENTIALS */}
+
+<div className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50/70 p-4">
+
+  <div className="mb-3 flex items-center gap-2">
+    <ShieldCheck size={19} className="text-indigo-600" />
+
+    <h3 className="text-sm font-bold text-indigo-950">
+      Demo Admin Login
+    </h3>
+  </div>
+
+  <p className="mb-3 text-xs leading-5 text-gray-600">
+    Want to explore the Admin Dashboard? Use these credentials to log in as Admin.
+  </p>
+
+  <div className="space-y-3 mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+    <div>
+      <p className="mb-1 text-xs font-semibold text-gray-500">
+        Email Address
+      </p>
+
+      <p className="rounded-lg border border-indigo-100 bg-white px-3 py-2 text-sm font-medium text-gray-800">
+        admin@example.com
+      </p>
+    </div>
+
+    <div>
+      <p className="mb-1 text-xs font-semibold text-gray-500">
+        Password
+      </p>
+
+      <p className="rounded-lg border border-indigo-100 bg-white px-3 py-2 text-sm font-medium text-gray-800">
+        companyadmin123!
+      </p>
+    </div>
+
+  </div>
+
+  <p className="text-[11px] text-indigo-700">
+    Demo access is provided for project evaluation.
+  </p>
+
+</div>
 
 
           {/* Login Form */}
